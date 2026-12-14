@@ -33,7 +33,7 @@ npx lenapijs migrate
 npm start
 ```
 
-Add `--typescript` to `startproject school` for TypeScript. Generated projects include `main.js` / `main.ts`, an `app` package containing models, jobs and admin registration, settings, tests and a private `.env` secret. Generated projects install lenapijs from npm. The registry package includes compiled JavaScript and documentation assets; no framework build is required. Use --local when developing against your own framework checkout. `npm run dev` reloads changes; `npm start` does not reload. The default scaffold port is 8009.
+Add `--typescript` to `startproject school` for TypeScript. Generated projects include `main.js` / `main.ts`, an `app` package containing models, jobs and admin registration, settings, tests and a private `.env` secret. Generated projects install lenapijs from npm. The registry package includes compiled JavaScript and documentation assets; no framework build is required. Use --local when developing against your own framework checkout. `npm run dev` reloads changes; `npm start` does not reload. The default scaffold port is 3009.
 
 ## Install into an existing project
 
@@ -44,6 +44,42 @@ npm install lenapijs
 Use Node.js 24. Commit package-lock.json to pin the installed version. GitHub installation remains available with npm install github:Mikandex/lenjs; its prepare hook builds the package automatically. The unrelated npm package named lenjs is not this framework.
 
 For framework contributors, use `npm ci` and `npm run check` in this source checkout. `node dist/cli.js startproject school --local` links a project to the local framework instead of GitHub.
+
+## Generated project files and settings
+
+`startproject school` generates:
+
+```text
+school/
+  main.js
+  app/
+    models.js
+    admin.js
+    jobs.js
+  tests/
+    app.test.js
+  migrations/
+  lenjs.config.json
+  package.json
+  .env
+  .env.example
+  .gitignore
+  README.md
+```
+
+TypeScript projects use `.ts` instead of `.js` and also include `tsconfig.json`. The generated settings file is `lenjs.config.json`; it contains the host, port, project namespace, database URL, authentication, cache/security storage, admin settings and body limits. Secrets belong in `.env`.
+
+```json
+{
+  "host": "127.0.0.1",
+  "port": 3009,
+  "databaseUrl": "./data/app.sqlite"
+}
+```
+
+This is an excerpt: retain the other generated settings. Override the port with `LENJS_PORT` or `npx lenapijs run --port 4000`.
+
+`node_modules/` and `package-lock.json` are added by `npm install`. Database and revision files are created later by database/migration commands. The 3009 default is an unreleased source change; published npm version 0.1.2 still uses 8009.
 
 ## Pydantic-style runtime models
 

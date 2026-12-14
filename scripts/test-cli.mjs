@@ -41,6 +41,27 @@ try {
       await readFile(join(cwd, 'package.json'), 'utf8'),
     );
     assert.equal(manifest.dependencies.lenapijs, '^0.1.2');
+    const settings = JSON.parse(
+      await readFile(join(cwd, 'lenjs.config.json'), 'utf8'),
+    );
+    assert.equal(settings.port, 3009);
+    assert.equal(settings.host, '127.0.0.1');
+    assert.deepEqual(
+      (await readdir(cwd)).sort(),
+      [
+        '.env',
+        '.env.example',
+        '.gitignore',
+        'README.md',
+        'app',
+        'lenjs.config.json',
+        'main.' + (ts ? 'ts' : 'js'),
+        'migrations',
+        'package.json',
+        'tests',
+        ...(ts ? ['tsconfig.json'] : []),
+      ].sort(),
+    );
     await mkdir(join(cwd, 'node_modules'));
     await symlink(root, join(cwd, 'node_modules/lenapijs'), 'dir');
     assert.equal((await stat(join(cwd, '.env'))).mode & 0o777, 0o600);

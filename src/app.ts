@@ -29,7 +29,7 @@ import {
 import type { SecurityStore, Throttle } from './services.js';
 import type { Authenticator } from './security.js';
 import { fileResponse, UploadFile, parseCookies } from './files.js';
-import { loadSettings } from './settings.js';
+import { loadSettings, DEFAULT_PORT } from './settings.js';
 import type { ProjectSettings } from './settings.js';
 import { attachWebSockets } from './websocket.js';
 import type {
@@ -1205,7 +1205,7 @@ export class LenJS {
     });
   }
   listen(
-    port = this.config.port ?? 8009,
+    port = this.config.port ?? DEFAULT_PORT,
     host = this.config.host || '127.0.0.1',
     callback?: () => void,
   ): Server {

@@ -1,5 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+export const DEFAULT_PORT = 3009;
+
 export interface ProjectSettings {
   websocketAllowedOrigins?: string[];
   databaseType?: 'sqlite' | 'postgresql' | 'mysql' | 'mongodb';

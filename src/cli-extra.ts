@@ -3,7 +3,7 @@ import { mkdir, writeFile, readFile } from 'node:fs/promises';
 import { resolve, dirname } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { randomBytes } from 'node:crypto';
-import { loadSettings } from './settings.js';
+import { loadSettings, DEFAULT_PORT } from './settings.js';
 import { AsyncDatabase } from './db/async.js';
 import { UserService, AdminUser } from './auth.js';
 import { hashAPIKey, makeAPIKey } from './security.js';
@@ -131,7 +131,7 @@ export async function extraCommand(
           authentication: 'jwt',
           securityStorage: 'database',
           adminEnabled: false,
-          port: 8009,
+          port: DEFAULT_PORT,
         },
         null,
         2,

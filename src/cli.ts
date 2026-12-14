@@ -5,7 +5,7 @@ import { resolve, dirname, basename } from 'node:path';
 import { pathToFileURL, fileURLToPath } from 'node:url';
 import { createHash, randomBytes } from 'node:crypto';
 import { spawn } from 'node:child_process';
-import { loadSettings } from './settings.js';
+import { loadSettings, DEFAULT_PORT } from './settings.js';
 import { SQLiteDatabase } from './db/index.js';
 import { AsyncDatabase } from './db/async.js';
 import { AsyncMigrationRunner } from './db/async-migrations.js';
@@ -23,7 +23,7 @@ const frameworkPackage = JSON.parse(
 ) as { name: string; version: string };
 function help() {
   console.log(
-    'LenJS\n  lenapijs startproject NAME [--typescript] [--local]\n  lenapijs run [--app main.js] [--port 8009] [--host 127.0.0.1] [--no-reload]\n  lenapijs migration [--message NAME] [--dry-run]\n  lenapijs migrate\n  lenapijs repair-migrations [--dry-run]\n  lenapijs clear_migrations\n  lenapijs delete_migrations [--yes]\n  lenapijs migration status|rollback [--steps 1]\n  lenapijs worker [--once]\n  lenapijs createsuperuser --username NAME --password-stdin\n  lenapijs apikey --username NAME\n  lenapijs repair-settings\n  lenapijs generate_test\n  lenapijs run_test --cases cases.json [--output results.csv]',
+    'LenJS\n  lenapijs startproject NAME [--typescript] [--local]\n  lenapijs run [--app main.js] [--port 3009] [--host 127.0.0.1] [--no-reload]\n  lenapijs migration [--message NAME] [--dry-run]\n  lenapijs migrate\n  lenapijs repair-migrations [--dry-run]\n  lenapijs clear_migrations\n  lenapijs delete_migrations [--yes]\n  lenapijs migration status|rollback [--steps 1]\n  lenapijs worker [--once]\n  lenapijs createsuperuser --username NAME --password-stdin\n  lenapijs apikey --username NAME\n  lenapijs repair-settings\n  lenapijs generate_test\n  lenapijs run_test --cases cases.json [--output results.csv]',
   );
 }
 function option(args: string[], name: string): string | undefined {
@@ -143,7 +143,7 @@ async function scaffold(
           title: name,
           version: '1.0.0',
           host: '127.0.0.1',
-          port: 8009,
+          port: DEFAULT_PORT,
           databaseUrl: './data/app.sqlite',
           maxBodySize: 10485760,
           bodyTimeout: 30000,
@@ -448,11 +448,11 @@ async function main(args: string[]) {
       throw new Error('Application must export app or default LenJS instance');
     const settings = loadSettings(),
       server = app.listen(
-        settings.port ?? 8009,
+        settings.port ?? DEFAULT_PORT,
         settings.host || '127.0.0.1',
         () =>
           console.log(
-            `LenJS running at http://${settings.host || '127.0.0.1'}:${settings.port ?? 8009} — /docs`,
+            `LenJS running at http://${settings.host || '127.0.0.1'}:${settings.port ?? DEFAULT_PORT} — /docs`,
           ),
       );
     server.on('error', (error: Error) => {
