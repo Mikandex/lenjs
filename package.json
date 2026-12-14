@@ -1,0 +1,142 @@
+{
+  "name": "lenjs",
+  "version": "0.1.1",
+  "description": "A JavaScript and TypeScript backend framework inspired by LenAPI.",
+  "main": "./dist/index.js",
+  "scripts": {
+    "dev": "tsx watch examples/server.mjs",
+    "build": "tsc -p tsconfig.build.json && node scripts/copy-swagger.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "node --import tsx --test tests/*.test.ts",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "check": "npm run format:check && npm run typecheck && npm test && npm run build && npm run test:cli",
+    "example:js": "npm run build && node examples/hello.mjs",
+    "example:db": "npm run build && node examples/database.mjs",
+    "example:server": "npm run build && node examples/server.mjs",
+    "test:cli": "node scripts/test-cli.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Mikandex/lenjs.git"
+  },
+  "keywords": [],
+  "author": "",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/Mikandex/lenjs/issues"
+  },
+  "homepage": "https://github.com/Mikandex/lenjs#readme",
+  "devDependencies": {
+    "@types/node": "^26.6.5",
+    "@types/pg": "8.23.1",
+    "@types/ws": "8.18.2",
+    "prettier": "^3.9.10",
+    "redoc": "3.3.0",
+    "swagger-ui-dist": "5.34.1",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  },
+  "private": true,
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./db": {
+      "types": "./dist/db/index.d.ts",
+      "import": "./dist/db/index.js"
+    },
+    "./migrations": {
+      "types": "./dist/db/migrations.d.ts",
+      "import": "./dist/db/migrations.js"
+    },
+    "./stores": {
+      "types": "./dist/db/stores.d.ts",
+      "import": "./dist/db/stores.js"
+    },
+    "./jobs": {
+      "types": "./dist/jobs.d.ts",
+      "import": "./dist/jobs.js"
+    },
+    "./async-db": {
+      "types": "./dist/db/async.d.ts",
+      "import": "./dist/db/async.js"
+    },
+    "./async-migrations": {
+      "types": "./dist/db/async-migrations.d.ts",
+      "import": "./dist/db/async-migrations.js"
+    },
+    "./async-stores": {
+      "types": "./dist/db/async-stores.d.ts",
+      "import": "./dist/db/async-stores.js"
+    },
+    "./async-jobs": {
+      "types": "./dist/async-jobs.d.ts",
+      "import": "./dist/async-jobs.js"
+    },
+    "./auth": {
+      "types": "./dist/auth.d.ts",
+      "import": "./dist/auth.js"
+    },
+    "./admin": {
+      "types": "./dist/admin.d.ts",
+      "import": "./dist/admin.js"
+    },
+    "./social": {
+      "types": "./dist/social.d.ts",
+      "import": "./dist/social.js"
+    },
+    "./graphql": {
+      "types": "./dist/graphql.d.ts",
+      "import": "./dist/graphql.js"
+    },
+    "./soap": {
+      "types": "./dist/soap.d.ts",
+      "import": "./dist/soap.js"
+    },
+    "./mongodb": {
+      "types": "./dist/mongodb.d.ts",
+      "import": "./dist/mongodb.js"
+    },
+    "./mongo-services": {
+      "types": "./dist/mongo-services.d.ts",
+      "import": "./dist/mongo-services.js"
+    },
+    "./redis": {
+      "types": "./dist/redis.d.ts",
+      "import": "./dist/redis.js"
+    },
+    "./integrations": {
+      "types": "./dist/integrations.d.ts",
+      "import": "./dist/integrations.js"
+    },
+    "./mongo-migrations": {
+      "types": "./dist/mongo-migrations.d.ts",
+      "import": "./dist/mongo-migrations.js"
+    }
+  },
+  "files": [
+    "dist",
+    "docs"
+  ],
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "dependencies": {
+    "@faker-js/faker": "10.6.0",
+    "decimal.js": "10.6.0",
+    "fast-xml-parser": "5.12.1",
+    "graphql": "17.1.0",
+    "jose": "6.3.1",
+    "mongodb": "7.10.0",
+    "mysql2": "3.26.4",
+    "pg": "8.23.1",
+    "redis": "6.4.0",
+    "ws": "8.23.1"
+  },
+  "bin": {
+    "lenjs": "./dist/cli.js"
+  }
+}

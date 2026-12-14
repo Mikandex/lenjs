@@ -1,0 +1,17 @@
+node_modules/
+dist/
+coverage/
+.env
+.env.*
+!.env.example
+.DS_Store
+*.log
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+
+.lenjs-backups/
+
+# Documentation website is maintained separately.
+docs-site/
+/.github/workflows/docs.yml
