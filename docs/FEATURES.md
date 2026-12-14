@@ -60,7 +60,7 @@ import {
   GraphQLSchema,
   GraphQLObjectType,
   GraphQLString,
-} from 'lenjs/graphql';
+} from 'lenapijs/graphql';
 const schema = new GraphQLSchema({
   query: new GraphQLObjectType({
     name: 'Query',
@@ -84,7 +84,7 @@ POST accepts GraphQL JSON; GET accepts query operations only. Variables and oper
 ## SOAP 1.1
 
 ```js
-import { SOAPService } from 'lenjs/soap';
+import { SOAPService } from 'lenapijs/soap';
 const school = new SOAPService('School', 'urn:school');
 school.operation('Add', { a: 'int', b: 'int' }, 'int', ({ a, b }) => a + b);
 app.includeRouter(school.router({ path: '/soap' }));
@@ -95,8 +95,8 @@ GET `/soap?wsdl` returns the WSDL. POST accepts the SOAP 1.1 envelope namespace 
 ## Admin
 
 ```js
-import { AdminSite } from 'lenjs/admin';
-import { UserService, AdminUser } from 'lenjs/auth';
+import { AdminSite } from 'lenapijs/admin';
+import { UserService, AdminUser } from 'lenapijs/auth';
 const database = await app.database();
 const admins = new UserService(database, AdminUser);
 const admin = new AdminSite({
@@ -115,7 +115,7 @@ Generated projects discover `registerAdmin(admin, database)` in `app/admin.js` o
 ## Social sign-in
 
 ```js
-import { SocialAuth } from 'lenjs/social';
+import { SocialAuth } from 'lenapijs/social';
 const social = new SocialAuth({
   store: yourSharedSecurityStore,
   providers: {
@@ -138,8 +138,8 @@ Google uses PKCE by default; configure `pkce` for other providers when supported
 ## MongoDB
 
 ```js
-import { MongoDatabase, MongoDocument } from 'lenjs/mongodb';
-import { fields } from 'lenjs';
+import { MongoDatabase, MongoDocument } from 'lenapijs/mongodb';
+import { fields } from 'lenapijs';
 class Student extends MongoDocument {
   static collectionName = 'students';
   static fields = { name: fields.string(), age: fields.integer() };
@@ -178,7 +178,7 @@ Paths are confined to the configured roots, writes use exclusive generated names
 ## AI, logging and fake data
 
 ```js
-import { OpenAI, Ollama, Faker, getLogger } from 'lenjs';
+import { OpenAI, Ollama, Faker, getLogger } from 'lenapijs';
 const openai = new OpenAI({ model: 'gpt-4.1-mini' });
 const answer = await openai.responses('Explain an API in one sentence.');
 const ollama = new Ollama({ model: 'qwen3:0.6b' });

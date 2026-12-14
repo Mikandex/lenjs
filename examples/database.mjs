@@ -1,4 +1,4 @@
-import { SQLiteDatabase, Entity, column, relation } from 'lenjs/db';
+import { SQLiteDatabase, Entity, column, relation } from 'lenapijs/db';
 
 class User extends Entity {
   static table = 'users';

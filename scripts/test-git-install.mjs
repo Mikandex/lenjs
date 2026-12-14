@@ -71,16 +71,19 @@ try {
     consumer,
   );
   const installed = JSON.parse(
-    await readFile(join(consumer, 'node_modules/lenjs/package.json'), 'utf8'),
+    await readFile(
+      join(consumer, 'node_modules/lenapijs/package.json'),
+      'utf8',
+    ),
   );
   assert.equal(installed.scripts.prepare, 'npm run build');
   await writeFile(
     join(consumer, 'verify.mjs'),
     `
  import assert from 'node:assert/strict';
- import {LenJS} from 'lenjs';
- import {Entity,column} from 'lenjs/db';
- import {AsyncDatabase} from 'lenjs/async-db';
+ import {LenJS} from 'lenapijs';
+ import {Entity,column} from 'lenapijs/db';
+ import {AsyncDatabase} from 'lenapijs/async-db';
  const app=new LenJS({loadSettings:false,securityStorage:'memory'});
  app.get('/users/:id',req=>({id:req.params.id}));
  assert.deepEqual(await(await app.handle(new Request('http://localhost/users/7'))).json(),{id:'7'});
@@ -94,20 +97,17 @@ try {
   await run(process.execPath, ['verify.mjs'], consumer);
   await run(
     process.execPath,
-    ['node_modules/lenjs/dist/cli.js', 'startproject', 'school'],
+    ['node_modules/lenapijs/dist/cli.js', 'startproject', 'school'],
     consumer,
   );
   const project = JSON.parse(
     await readFile(join(consumer, 'school/package.json'), 'utf8'),
   );
-  assert.equal(
-    project.dependencies.lenjs,
-    'git+https://github.com/Mikandex/lenjs.git',
-  );
+  assert.equal(project.dependencies.lenapijs, '^0.1.2');
   await run(
     process.execPath,
     [
-      'node_modules/lenjs/dist/cli.js',
+      'node_modules/lenapijs/dist/cli.js',
       'startproject',
       'local-school',
       '--local',
@@ -117,7 +117,7 @@ try {
   const local = JSON.parse(
     await readFile(join(consumer, 'local-school/package.json'), 'utf8'),
   );
-  assert.ok(local.dependencies.lenjs.startsWith('file:'));
+  assert.ok(local.dependencies.lenapijs.startsWith('file:'));
   console.log(
     'Git-source installation built automatically; installed routes, docs, SQLite worker and portable scaffolds passed.',
   );

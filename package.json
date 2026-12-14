@@ -1,5 +1,5 @@
 {
-  "name": "lenjs",
+  "name": "lenapijs",
   "version": "0.1.2",
   "description": "A JavaScript and TypeScript backend framework inspired by LenAPI.",
   "main": "./dist/index.js",
@@ -39,7 +39,6 @@
     "tsx": "^4.23.15",
     "typescript": "^7.0.2"
   },
-  "private": true,
   "types": "./dist/index.d.ts",
   "exports": {
     ".": {
@@ -139,6 +138,11 @@
     "ws": "8.23.1"
   },
   "bin": {
+    "lenapijs": "./dist/cli.js",
     "lenjs": "./dist/cli.js"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
   }
 }

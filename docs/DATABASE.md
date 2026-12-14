@@ -1,6 +1,6 @@
 # SQLite database prototype
 
-LenJS now provides an experimental synchronous SQLite adapter at `lenjs/db`. It uses Node's built-in `node:sqlite` module, requires Node 22.13 or newer, and has been developed on Node 24.12. SQLite is experimental in that runtime and prints a warning. The core validation entry point does not import SQLite.
+LenJS now provides an experimental synchronous SQLite adapter at `lenapijs/db`. It uses Node's built-in `node:sqlite` module, requires Node 22.13 or newer, and has been developed on Node 24.12. SQLite is experimental in that runtime and prints a warning. The core validation entry point does not import SQLite.
 
 This adapter establishes entity and relationship behavior without an extra database driver dependency. It is a prototype, not the final multi-database backend: compare maintained query builders/ORMs before extending it to PostgreSQL or MySQL. Synchronous calls block the event loop; an async adapter is still needed for the intended service architecture.
 
@@ -15,8 +15,8 @@ The example creates an in-memory database, adds a user, post and tag, loads thei
 ## Entity definitions
 
 ```typescript
-import { SQLiteDatabase, Entity, column, relation } from 'lenjs/db';
-import type { Row, Insert } from 'lenjs/db';
+import { SQLiteDatabase, Entity, column, relation } from 'lenapijs/db';
+import type { Row, Insert } from 'lenapijs/db';
 
 class User extends Entity {
   static override table = 'users';

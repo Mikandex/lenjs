@@ -40,12 +40,9 @@ try {
     const manifest = JSON.parse(
       await readFile(join(cwd, 'package.json'), 'utf8'),
     );
-    assert.equal(
-      manifest.dependencies.lenjs,
-      'git+https://github.com/Mikandex/lenjs.git',
-    );
+    assert.equal(manifest.dependencies.lenapijs, '^0.1.2');
     await mkdir(join(cwd, 'node_modules'));
-    await symlink(root, join(cwd, 'node_modules/lenjs'), 'dir');
+    await symlink(root, join(cwd, 'node_modules/lenapijs'), 'dir');
     assert.equal((await stat(join(cwd, '.env'))).mode & 0o777, 0o600);
     await run(['migration'], cwd);
     let result = await run(['migration', 'status'], cwd);
@@ -55,7 +52,7 @@ try {
     await run(['migration'], cwd);
     assert.deepEqual(await readdir(join(cwd, 'migrations')), revisionFiles);
     await assert.rejects(run(['migration', 'apply'], cwd), (error) => {
-      assert.match(error.stderr, /npx lenjs migrate/);
+      assert.match(error.stderr, /npx lenapijs migrate/);
       return true;
     });
     result = await run(['migrate'], cwd);

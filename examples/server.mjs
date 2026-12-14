@@ -1,4 +1,4 @@
-import { LenJS } from 'lenjs';
+import { LenJS } from 'lenapijs';
 
 const app = new LenJS();
 

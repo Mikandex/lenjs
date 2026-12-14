@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { mkdir, writeFile, readFile, readdir } from 'node:fs/promises';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { resolve, dirname, basename } from 'node:path';
 import { pathToFileURL, fileURLToPath } from 'node:url';
 import { createHash, randomBytes } from 'node:crypto';
@@ -18,9 +18,12 @@ import {
 } from './db/migrations.js';
 import type { Migration, SchemaSnapshot } from './db/migrations.js';
 const frameworkRoot = fileURLToPath(new URL('../', import.meta.url));
+const frameworkPackage = JSON.parse(
+  readFileSync(new URL('../package.json', import.meta.url), 'utf8'),
+) as { name: string; version: string };
 function help() {
   console.log(
-    'LenJS\n  lenjs startproject NAME [--typescript] [--local]\n  lenjs run [--app main.js] [--port 8009] [--host 127.0.0.1] [--no-reload]\n  lenjs migration [--message NAME] [--dry-run]\n  lenjs migrate\n  lenjs repair-migrations [--dry-run]\n  lenjs clear_migrations\n  lenjs delete_migrations [--yes]\n  lenjs migration status|rollback [--steps 1]\n  lenjs worker [--once]\n  lenjs createsuperuser --username NAME --password-stdin\n  lenjs apikey --username NAME\n  lenjs repair-settings\n  lenjs generate_test\n  lenjs run_test --cases cases.json [--output results.csv]',
+    'LenJS\n  lenapijs startproject NAME [--typescript] [--local]\n  lenapijs run [--app main.js] [--port 8009] [--host 127.0.0.1] [--no-reload]\n  lenapijs migration [--message NAME] [--dry-run]\n  lenapijs migrate\n  lenapijs repair-migrations [--dry-run]\n  lenapijs clear_migrations\n  lenapijs delete_migrations [--yes]\n  lenapijs migration status|rollback [--steps 1]\n  lenapijs worker [--once]\n  lenapijs createsuperuser --username NAME --password-stdin\n  lenapijs apikey --username NAME\n  lenapijs repair-settings\n  lenapijs generate_test\n  lenapijs run_test --cases cases.json [--output results.csv]',
   );
 }
 function option(args: string[], name: string): string | undefined {
@@ -95,7 +98,7 @@ async function scaffold(
   const files: Record<string, string> = {
     '.env': `LENJS_SECRET_KEY=${randomBytes(48).toString('base64url')}\n`,
     '.env.example': 'LENJS_SECRET_KEY=replace-with-at-least-32-random-bytes\n',
-    [`app/admin.${extension}`]: `import { Student } from './models.${extension}';\nexport function registerAdmin(admin${typescript ? ": import('lenjs/admin').AdminSite" : ''}, database${typescript ? ": import('lenjs/async-db').AsyncDatabase | import('lenjs/mongodb').MongoDatabase" : ''}) {\n  admin.register(Student, database, { fields: ['name', 'age'] });\n}\n`,
+    [`app/admin.${extension}`]: `import { Student } from './models.${extension}';\nexport function registerAdmin(admin${typescript ? ": import('lenapijs/admin').AdminSite" : ''}, database${typescript ? ": import('lenapijs/async-db').AsyncDatabase | import('lenapijs/mongodb').MongoDatabase" : ''}) {\n  admin.register(Student, database, { fields: ['name', 'age'] });\n}\n`,
     'package.json':
       JSON.stringify(
         {
@@ -105,15 +108,15 @@ async function scaffold(
           type: 'module',
           engines: { node: '>=22.13.0' },
           scripts: {
-            start: `lenjs run --app main.${extension} --no-reload`,
-            dev: `lenjs run --app main.${extension}`,
+            start: `lenapijs run --app main.${extension} --no-reload`,
+            dev: `lenapijs run --app main.${extension}`,
             test: `node ${typescript ? '--import tsx ' : ''}--test tests/*.test.${extension}`,
-            migration: 'lenjs migration',
+            migration: 'lenapijs migration',
           },
           dependencies: {
-            lenjs: local
+            [frameworkPackage.name]: local
               ? `file:${frameworkRoot}`
-              : 'git+https://github.com/Mikandex/lenjs.git',
+              : `^${frameworkPackage.version}`,
           },
           ...(typescript
             ? {
@@ -148,13 +151,13 @@ async function scaffold(
         null,
         2,
       ) + '\n',
-    [`main.${extension}`]: `import { LenJS } from 'lenjs';\n\nexport const app = new LenJS();\n\napp.get('/', function () {\n  return { message: 'Hello from LenJS!' };\n});\n\napp.get('/users/:id', function (req) {\n  return { id: req.params.id };\n});\n`,
-    [`app/models.${extension}`]: `import { Entity, column } from 'lenjs/db';\nimport { frameworkEntities } from 'lenjs/auth';\n\nexport class Student extends Entity {\n  static ${typescript ? 'override ' : ''}table = 'students';\n  static ${typescript ? 'override ' : ''}columns = { id: column.id(), name: column.string(), age: column.integer() };\n}\n\nexport const entities = [Student, ...frameworkEntities];\n`,
-    [`app/jobs.${extension}`]: `export function registerJobs(queue${typescript ? ": import('lenjs/jobs').BackgroundQueue" : ''}) {\n  queue.register('example', async (message${typescript ? ': unknown' : ''}) => { console.log(message); });\n}\n`,
+    [`main.${extension}`]: `import { LenJS } from 'lenapijs';\n\nexport const app = new LenJS();\n\napp.get('/', function () {\n  return { message: 'Hello from LenJS!' };\n});\n\napp.get('/users/:id', function (req) {\n  return { id: req.params.id };\n});\n`,
+    [`app/models.${extension}`]: `import { Entity, column } from 'lenapijs/db';\nimport { frameworkEntities } from 'lenapijs/auth';\n\nexport class Student extends Entity {\n  static ${typescript ? 'override ' : ''}table = 'students';\n  static ${typescript ? 'override ' : ''}columns = { id: column.id(), name: column.string(), age: column.integer() };\n}\n\nexport const entities = [Student, ...frameworkEntities];\n`,
+    [`app/jobs.${extension}`]: `export function registerJobs(queue${typescript ? ": import('lenapijs/jobs').BackgroundQueue" : ''}) {\n  queue.register('example', async (message${typescript ? ': unknown' : ''}) => { console.log(message); });\n}\n`,
     [`tests/app.test.${extension}`]: `import assert from 'node:assert/strict';\nimport test from 'node:test';\nimport { app } from '../main.${extension}';\n\ntest('home', async () => {\n  const response = await app.handle(new Request('http://localhost/'));\n  assert.equal(response.status, 200);\n  await app.close();\n});\n`,
     '.gitignore':
       'node_modules/\ndata/\nmedia/\nprivate_media/\n.env\n.lenjs-backups/\n*.log\n',
-    'README.md': `# ${name}\n\nRun npm install, npx lenjs migration, npx lenjs migrate, then npm start. Use npm run dev for reload. Swagger: /docs, ReDoc: /redoc.\n\n${local ? 'This scaffold links to the local LenJS checkout.' : 'This scaffold installs LenJS directly from GitHub; npm builds the framework automatically.'} Set up route auth explicitly before exposing private data. SQLite migrations are synchronous and additive generation refuses destructive changes. Edit generated migration files before applying them.\n`,
+    'README.md': `# ${name}\n\nRun npm install, npx lenapijs migration, npx lenapijs migrate, then npm start. Use npm run dev for reload. Swagger: /docs, ReDoc: /redoc.\n\n${local ? 'This scaffold links to the local LenJS checkout.' : 'This scaffold installs the lenapijs package from npm.'} Set up route auth explicitly before exposing private data. SQLite migrations are synchronous and additive generation refuses destructive changes. Edit generated migration files before applying them.\n`,
   };
   if (typescript)
     files['tsconfig.json'] =
@@ -179,7 +182,7 @@ async function scaffold(
       ...(path === '.env' ? { mode: 0o600 } : {}),
     });
   console.log(
-    `Created ${name}.\ncd ${name}\nnpm install\nnpx lenjs migration\nnpx lenjs migrate\nnpm start`,
+    `Created ${name}.\ncd ${name}\nnpm install\nnpx lenapijs migration\nnpx lenapijs migrate\nnpm start`,
   );
 }
 async function migrationCommand(args: string[]): Promise<void> {
@@ -188,7 +191,7 @@ async function migrationCommand(args: string[]): Promise<void> {
     return;
   }
   if (args[0] === 'apply')
-    throw new Error('Use npx lenjs migrate to apply pending migrations');
+    throw new Error('Use npx lenapijs migrate to apply pending migrations');
   if (args.includes('--dry-run')) {
     const module = await imported(
       existsSync('app/models.ts') ? 'app/models.ts' : 'app/models.js',
