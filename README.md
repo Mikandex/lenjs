@@ -20,14 +20,12 @@ app.listen(3000);
 
 Open `/docs` for Swagger UI, `/redoc` for ReDoc, or `/openapi.json` for OpenAPI 3.1. Documentation assets are bundled locally. Use Node.js 24; the minimum supported version is 22.13.
 
-This is a local, private 0.1.1 development package. The current feature expansion targets Python LenAPI **0.1.4.10**, commit `0427e2d7c4428765785ac11a61c8148339e2531b`. See [the parity and verification report](docs/PARITY.md) for coverage and remaining differences; feature coverage does not certify untested external deployments.
+This is a 0.1.2 development package available from GitHub; it is not yet published to the npm registry. The current feature expansion targets Python LenAPI **0.1.4.10**, commit `0427e2d7c4428765785ac11a61c8148339e2531b`. See [the parity and verification report](docs/PARITY.md) for coverage and remaining differences; feature coverage does not certify untested external deployments.
 
 ## Develop or create a project
 
 ```bash
-npm ci
-npm run check
-node dist/cli.js startproject school
+npx --package=github:Mikandex/lenjs lenjs startproject school
 cd school
 npm install
 npx lenjs migration
@@ -35,7 +33,17 @@ npx lenjs migrate
 npm start
 ```
 
-Use `startproject school --typescript` for TypeScript. Generated projects include `main.js` / `main.ts`, an `app` package containing models, jobs and admin registration, settings, tests and a private `.env` secret. The scaffold links the local LenJS installation until a registry release exists. `npm run dev` reloads changes; `npm start` does not reload. The default scaffold port is 8009.
+Add `--typescript` to `startproject school` for TypeScript. Generated projects include `main.js` / `main.ts`, an `app` package containing models, jobs and admin registration, settings, tests and a private `.env` secret. Generated projects install LenJS from GitHub. npm builds the framework automatically during installation; Git must be installed. Use --local when developing against your own framework checkout. `npm run dev` reloads changes; `npm start` does not reload. The default scaffold port is 8009.
+
+## Install into an existing project
+
+```bash
+npm install github:Mikandex/lenjs
+```
+
+Use Node.js 24 and Git. The package's npm prepare hook compiles TypeScript and bundles the documentation assets during Git installation, so consumers do not run the framework build manually. Commit the generated package-lock.json to pin the installed Git revision.
+
+For framework contributors, use `npm ci` and `npm run check` in this source checkout. `node dist/cli.js startproject school --local` links a project to the local framework instead of GitHub.
 
 ## Pydantic-style runtime models
 

@@ -37,6 +37,13 @@ try {
     const name = ts ? 'school-ts' : 'school-js';
     await run(['startproject', name, ...(ts ? ['--typescript'] : [])]);
     const cwd = join(directory, name);
+    const manifest = JSON.parse(
+      await readFile(join(cwd, 'package.json'), 'utf8'),
+    );
+    assert.equal(
+      manifest.dependencies.lenjs,
+      'git+https://github.com/Mikandex/lenjs.git',
+    );
     await mkdir(join(cwd, 'node_modules'));
     await symlink(root, join(cwd, 'node_modules/lenjs'), 'dir');
     assert.equal((await stat(join(cwd, '.env'))).mode & 0o777, 0o600);

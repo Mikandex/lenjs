@@ -20,7 +20,7 @@ import type { Migration, SchemaSnapshot } from './db/migrations.js';
 const frameworkRoot = fileURLToPath(new URL('../', import.meta.url));
 function help() {
   console.log(
-    'LenJS\n  lenjs startproject NAME [--typescript]\n  lenjs run [--app main.js] [--port 8009] [--host 127.0.0.1] [--no-reload]\n  lenjs migration [--message NAME] [--dry-run]\n  lenjs migrate\n  lenjs repair-migrations [--dry-run]\n  lenjs clear_migrations\n  lenjs delete_migrations [--yes]\n  lenjs migration status|rollback [--steps 1]\n  lenjs worker [--once]\n  lenjs createsuperuser --username NAME --password-stdin\n  lenjs apikey --username NAME\n  lenjs repair-settings\n  lenjs generate_test\n  lenjs run_test --cases cases.json [--output results.csv]',
+    'LenJS\n  lenjs startproject NAME [--typescript] [--local]\n  lenjs run [--app main.js] [--port 8009] [--host 127.0.0.1] [--no-reload]\n  lenjs migration [--message NAME] [--dry-run]\n  lenjs migrate\n  lenjs repair-migrations [--dry-run]\n  lenjs clear_migrations\n  lenjs delete_migrations [--yes]\n  lenjs migration status|rollback [--steps 1]\n  lenjs worker [--once]\n  lenjs createsuperuser --username NAME --password-stdin\n  lenjs apikey --username NAME\n  lenjs repair-settings\n  lenjs generate_test\n  lenjs run_test --cases cases.json [--output results.csv]',
   );
 }
 function option(args: string[], name: string): string | undefined {
@@ -79,7 +79,11 @@ async function migrations(): Promise<Migration[]> {
     }),
   );
 }
-async function scaffold(name: string, typescript: boolean): Promise<void> {
+async function scaffold(
+  name: string,
+  typescript: boolean,
+  local = false,
+): Promise<void> {
   if (!/^[A-Za-z][A-Za-z0-9_-]*$/.test(name))
     throw new Error('Project name must be a simple directory name');
   const root = resolve(name);
@@ -106,7 +110,11 @@ async function scaffold(name: string, typescript: boolean): Promise<void> {
             test: `node ${typescript ? '--import tsx ' : ''}--test tests/*.test.${extension}`,
             migration: 'lenjs migration',
           },
-          dependencies: { lenjs: `file:${frameworkRoot}` },
+          dependencies: {
+            lenjs: local
+              ? `file:${frameworkRoot}`
+              : 'git+https://github.com/Mikandex/lenjs.git',
+          },
           ...(typescript
             ? {
                 devDependencies: {
@@ -146,7 +154,7 @@ async function scaffold(name: string, typescript: boolean): Promise<void> {
     [`tests/app.test.${extension}`]: `import assert from 'node:assert/strict';\nimport test from 'node:test';\nimport { app } from '../main.${extension}';\n\ntest('home', async () => {\n  const response = await app.handle(new Request('http://localhost/'));\n  assert.equal(response.status, 200);\n  await app.close();\n});\n`,
     '.gitignore':
       'node_modules/\ndata/\nmedia/\nprivate_media/\n.env\n.lenjs-backups/\n*.log\n',
-    'README.md': `# ${name}\n\nRun npm install, npx lenjs migration, npx lenjs migrate, then npm start. Use npm run dev for reload. Swagger: /docs, ReDoc: /redoc.\n\nThis development scaffold links to the local LenJS installation until the framework is published. Set up route auth explicitly before exposing private data. SQLite migrations are synchronous and additive generation refuses destructive changes. Edit generated migration files before applying them.\n`,
+    'README.md': `# ${name}\n\nRun npm install, npx lenjs migration, npx lenjs migrate, then npm start. Use npm run dev for reload. Swagger: /docs, ReDoc: /redoc.\n\n${local ? 'This scaffold links to the local LenJS checkout.' : 'This scaffold installs LenJS directly from GitHub; npm builds the framework automatically.'} Set up route auth explicitly before exposing private data. SQLite migrations are synchronous and additive generation refuses destructive changes. Edit generated migration files before applying them.\n`,
   };
   if (typescript)
     files['tsconfig.json'] =
@@ -384,7 +392,11 @@ async function main(args: string[]) {
   }
   if (command === 'startproject') {
     if (!args[1]) throw new Error('Provide a project name');
-    await scaffold(args[1], args.includes('--typescript'));
+    await scaffold(
+      args[1],
+      args.includes('--typescript'),
+      args.includes('--local'),
+    );
     return;
   }
   // TypeScript applications and models run through the application's installed tsx loader.

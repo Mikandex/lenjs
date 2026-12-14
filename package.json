@@ -1,6 +1,6 @@
 {
   "name": "lenjs",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "A JavaScript and TypeScript backend framework inspired by LenAPI.",
   "main": "./dist/index.js",
   "scripts": {
@@ -14,7 +14,9 @@
     "example:js": "npm run build && node examples/hello.mjs",
     "example:db": "npm run build && node examples/database.mjs",
     "example:server": "npm run build && node examples/server.mjs",
-    "test:cli": "node scripts/test-cli.mjs"
+    "test:cli": "node scripts/test-cli.mjs",
+    "prepare": "npm run build",
+    "test:git-install": "node scripts/test-git-install.mjs"
   },
   "repository": {
     "type": "git",
