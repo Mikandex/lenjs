@@ -1,3 +1,4 @@
+import '../runtime.js';
 import type { SQLiteDatabase } from './index.js';
 import type {
   CacheBackend,

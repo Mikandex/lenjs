@@ -1,3 +1,4 @@
+import './runtime.js';
 import { cpus, totalmem, freemem } from 'node:os';
 import { Router, LenJS } from './app.js';
 import { HttpError } from './errors.js';

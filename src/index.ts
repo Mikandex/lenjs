@@ -1,3 +1,4 @@
+import './runtime.js';
 /** A small greeting retained for compatibility. */
 export function hello(name = 'developer'): string {
   return `Welcome to LenJS, ${name}!`;

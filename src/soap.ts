@@ -1,3 +1,4 @@
+import './runtime.js';
 import { XMLParser, XMLValidator } from 'fast-xml-parser';
 import { Router } from './app.js';
 import type { RequestContext } from './context.js';

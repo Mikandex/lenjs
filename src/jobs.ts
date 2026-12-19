@@ -1,3 +1,4 @@
+import './runtime.js';
 import { randomUUID } from 'node:crypto';
 import type { SQLiteDatabase } from './db/index.js';
 export interface JobOptions {

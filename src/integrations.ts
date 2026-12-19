@@ -1,3 +1,4 @@
+import './runtime.js';
 import { createRequire } from 'node:module';
 import type { Faker as FakerEngine } from '@faker-js/faker';
 import type { LocaleDefinition } from '@faker-js/faker';

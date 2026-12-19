@@ -1,3 +1,4 @@
+import './runtime.js';
 import { createHash, timingSafeEqual } from 'node:crypto';
 import { Router } from './app.js';
 import { makeAPIKey, hashAPIKey } from './security.js';

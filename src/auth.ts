@@ -1,3 +1,4 @@
+import './runtime.js';
 import { Entity, column, relation } from './db/index.js';
 import type { MongoDatabase } from './mongodb.js';
 import { AsyncDatabase } from './db/async.js';

@@ -1,3 +1,4 @@
+import '../runtime.js';
 import type { SecurityStore, CounterResult } from '../services.js';
 import type { AsyncDatabase } from './async.js';
 export class AsyncSQLStore implements SecurityStore {

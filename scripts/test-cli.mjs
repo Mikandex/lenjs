@@ -18,6 +18,9 @@ import { fileURLToPath } from 'node:url';
 const exec = promisify(execFile),
   root = fileURLToPath(new URL('../', import.meta.url)),
   cli = join(root, 'dist/cli.js');
+const framework = JSON.parse(
+  await readFile(join(root, 'package.json'), 'utf8'),
+);
 const directory = await mkdtemp(join(tmpdir(), 'lenjs-cli-'));
 const run = (args, cwd = directory, input) =>
   new Promise((resolve, reject) => {
@@ -40,7 +43,8 @@ try {
     const manifest = JSON.parse(
       await readFile(join(cwd, 'package.json'), 'utf8'),
     );
-    assert.equal(manifest.dependencies.lenapijs, '^0.1.2');
+    assert.equal(manifest.dependencies.lenapijs, '^' + framework.version);
+    assert.equal(manifest.engines.node, framework.engines.node);
     const settings = JSON.parse(
       await readFile(join(cwd, 'lenjs.config.json'), 'utf8'),
     );

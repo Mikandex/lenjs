@@ -1,3 +1,4 @@
+import '../runtime.js';
 import { createHash } from 'node:crypto';
 import { SQLiteDatabase, Entity } from './index.js';
 export interface Migration {

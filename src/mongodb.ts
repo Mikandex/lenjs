@@ -1,3 +1,4 @@
+import './runtime.js';
 import { MongoClient, ObjectId } from 'mongodb';
 import type {
   ClientSession,

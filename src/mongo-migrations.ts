@@ -1,3 +1,4 @@
+import './runtime.js';
 import { createHash, randomUUID } from 'node:crypto';
 import type { MongoDatabase } from './mongodb.js';
 import type { MigrationStatus } from './db/migrations.js';

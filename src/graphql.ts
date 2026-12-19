@@ -1,3 +1,4 @@
+import './runtime.js';
 import {
   parse,
   validate,

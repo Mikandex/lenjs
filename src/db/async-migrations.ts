@@ -1,3 +1,4 @@
+import '../runtime.js';
 import { createHash } from 'node:crypto';
 import type { AsyncDatabase } from './async.js';
 import type { MigrationStatus } from './migrations.js';

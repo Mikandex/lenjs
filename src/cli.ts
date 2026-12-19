@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import './runtime.js';
 import { mkdir, writeFile, readFile, readdir } from 'node:fs/promises';
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve, dirname, basename } from 'node:path';
@@ -20,7 +21,7 @@ import type { Migration, SchemaSnapshot } from './db/migrations.js';
 const frameworkRoot = fileURLToPath(new URL('../', import.meta.url));
 const frameworkPackage = JSON.parse(
   readFileSync(new URL('../package.json', import.meta.url), 'utf8'),
-) as { name: string; version: string };
+) as { name: string; version: string; engines: { node: string } };
 function help() {
   console.log(
     'LenJS\n  lenapijs startproject NAME [--typescript] [--local]\n  lenapijs run [--app main.js] [--port 3009] [--host 127.0.0.1] [--no-reload]\n  lenapijs migration [--message NAME] [--dry-run]\n  lenapijs migrate\n  lenapijs repair-migrations [--dry-run]\n  lenapijs clear_migrations\n  lenapijs delete_migrations [--yes]\n  lenapijs migration status|rollback [--steps 1]\n  lenapijs worker [--once]\n  lenapijs createsuperuser --username NAME --password-stdin\n  lenapijs apikey --username NAME\n  lenapijs repair-settings\n  lenapijs generate_test\n  lenapijs run_test --cases cases.json [--output results.csv]',
@@ -106,7 +107,7 @@ async function scaffold(
           version: '0.1.0',
           private: true,
           type: 'module',
-          engines: { node: '>=22.13.0' },
+          engines: { node: frameworkPackage.engines.node },
           scripts: {
             start: `lenapijs run --app main.${extension} --no-reload`,
             dev: `lenapijs run --app main.${extension}`,

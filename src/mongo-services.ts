@@ -1,3 +1,4 @@
+import './runtime.js';
 import { randomUUID } from 'node:crypto';
 import type { SecurityStore, CounterResult } from './services.js';
 import type { MongoDatabase } from './mongodb.js';

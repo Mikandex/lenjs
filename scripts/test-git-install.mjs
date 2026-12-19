@@ -76,7 +76,7 @@ try {
       'utf8',
     ),
   );
-  assert.equal(installed.scripts.prepare, 'npm run build');
+  assert.ok(installed.scripts.prepare.includes('scripts/check-node.cjs'));
   await writeFile(
     join(consumer, 'verify.mjs'),
     `
@@ -103,7 +103,7 @@ try {
   const project = JSON.parse(
     await readFile(join(consumer, 'school/package.json'), 'utf8'),
   );
-  assert.equal(project.dependencies.lenapijs, '^0.1.2');
+  assert.equal(project.dependencies.lenapijs, '^' + installed.version);
   await run(
     process.execPath,
     [

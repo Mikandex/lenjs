@@ -1,3 +1,4 @@
+import '../runtime.js';
 import { relationPlans } from './related.js';
 import { Decimal as DecimalBase } from 'decimal.js';
 const Decimal = DecimalBase.clone({ precision: 100 });

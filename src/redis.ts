@@ -1,3 +1,4 @@
+import './runtime.js';
 import { createClient } from 'redis';
 const makeClient = (url: string) =>
   createClient({

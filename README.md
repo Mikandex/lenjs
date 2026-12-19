@@ -18,9 +18,9 @@ app.get('/users/:id', function (req) {
 app.listen(3000);
 ```
 
-Open `/docs` for Swagger UI, `/redoc` for ReDoc, or `/openapi.json` for OpenAPI 3.1. Documentation assets are bundled locally. Use Node.js 24; the minimum supported version is 22.13.
+Open `/docs` for Swagger UI, `/redoc` for ReDoc, or `/openapi.json` for OpenAPI 3.1. Documentation assets are bundled locally. Supported runtimes: Node.js 22.13+ within 22.x, 24.x, and 26.15.1+ within 26.x. Prereleases and other major versions are rejected. Installation fails with an upgrade message on unsupported versions, including Node.js 26.0.0–26.15.0 affected by CVE-2026-143945. The CLI and library imports enforce the same policy when installation scripts are skipped. This guard does not guarantee that every supported release is free of other vulnerabilities; keep Node.js patched.
 
-The npm package is **lenapijs**, version 0.1.2. Import the `LenJS` application from `lenapijs`. This is a development release. The current feature expansion targets Python LenAPI **0.1.4.10**, commit `0427e2d7c4428765785ac11a61c8148339e2531b`. See [the parity and verification report](docs/PARITY.md) for coverage and remaining differences; feature coverage does not certify untested external deployments.
+The npm package is **lenapijs**. This source prepares version 0.1.3; the published release remains 0.1.2 until the next publication. Import the `LenJS` application from `lenapijs`. This is a development release. The current feature expansion targets Python LenAPI **0.1.4.10**, commit `0427e2d7c4428765785ac11a61c8148339e2531b`. See [the parity and verification report](docs/PARITY.md) for coverage and remaining differences; feature coverage does not certify untested external deployments.
 
 ## Develop or create a project
 

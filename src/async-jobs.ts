@@ -1,3 +1,4 @@
+import './runtime.js';
 import { randomUUID } from 'node:crypto';
 import type { AsyncDatabase } from './db/async.js';
 import type { Job, JobOptions } from './jobs.js';
