@@ -38,7 +38,12 @@ const run = (args, cwd = directory, input) =>
 try {
   for (const ts of [false, true]) {
     const name = ts ? 'school-ts' : 'school-js';
-    await run(['startproject', name, ...(ts ? ['--typescript'] : [])]);
+    const created = await run([
+      'startproject',
+      name,
+      ...(ts ? ['--typescript'] : []),
+    ]);
+    assert.doesNotMatch(created.stdout, /npx lenapijs migrat/);
     const cwd = join(directory, name);
     const manifest = JSON.parse(
       await readFile(join(cwd, 'package.json'), 'utf8'),
@@ -69,6 +74,83 @@ try {
     await mkdir(join(cwd, 'node_modules'));
     await symlink(root, join(cwd, 'node_modules/lenapijs'), 'dir');
     assert.equal((await stat(join(cwd, '.env'))).mode & 0o777, 0o600);
+    const extension = ts ? 'ts' : 'js';
+    for (const module of ['models', 'admin', 'jobs']) {
+      assert.equal(
+        await readFile(join(cwd, 'app', `${module}.${extension}`), 'utf8'),
+        '',
+      );
+    }
+    assert.equal(
+      await readFile(join(cwd, `main.${extension}`), 'utf8'),
+      "import { LenJS } from 'lenapijs';\n\nexport const app = new LenJS();\n",
+    );
+    assert.doesNotMatch(
+      await readFile(join(cwd, 'README.md'), 'utf8'),
+      /npx lenapijs migrat/,
+    );
+    await writeFile(
+      join(cwd, 'empty-cases.json'),
+      JSON.stringify([
+        { path: '/', status: 404 },
+        { path: '/docs', status: 200 },
+      ]),
+    );
+    await run(
+      [
+        'run_test',
+        '--cases',
+        'empty-cases.json',
+        '--output',
+        'empty-results.csv',
+      ],
+      cwd,
+    );
+    const emptyResults = await readFile(join(cwd, 'empty-results.csv'), 'utf8');
+    assert.doesNotMatch(emptyResults, /"false"/);
+    assert.match(emptyResults, /"true"/);
+    assert.equal((await readdir(join(cwd, 'migrations'))).length, 0);
+    await writeFile(
+      join(cwd, 'empty-start.mjs'),
+      `import assert from 'node:assert/strict';
+import { once } from 'node:events';
+import { app } from './main.${extension}';
+const server = app.listen(0);
+try {
+  await once(server, 'listening');
+  const port = server.address().port;
+  assert.equal((await fetch('http://127.0.0.1:' + port + '/docs')).status, 200);
+  assert.equal((await fetch('http://127.0.0.1:' + port + '/')).status, 404);
+} finally { await app.close(); }
+`,
+    );
+    await exec(
+      process.execPath,
+      ['--import', import.meta.resolve('tsx'), join(cwd, 'empty-start.mjs')],
+      { cwd, timeout: 30000 },
+    );
+    await assert.rejects(stat(join(cwd, 'data')), { code: 'ENOENT' });
+
+    // Database/admin/job fixtures are opt-in, not scaffold defaults.
+    await writeFile(
+      join(cwd, 'app', `models.${extension}`),
+      `import { Entity, column } from 'lenapijs/db';
+import { frameworkEntities } from 'lenapijs/auth';
+export class Student extends Entity {
+  static ${ts ? 'override ' : ''}table = 'students';
+  static ${ts ? 'override ' : ''}columns = { id: column.id(), name: column.string(), age: column.integer() };
+}
+export const entities = [Student, ...frameworkEntities];
+`,
+    );
+    await writeFile(
+      join(cwd, 'app', `jobs.${extension}`),
+      'export function registerJobs() {}\n',
+    );
+    await appendFile(
+      join(cwd, `main.${extension}`),
+      "\napp.get('/', () => ({ message: 'Hello' }));\napp.get('/users/:id', req => ({ id: req.params.id }));\n",
+    );
     await run(['migration'], cwd);
     let result = await run(['migration', 'status'], cwd);
     assert.equal(JSON.parse(result.stdout).length, 1);

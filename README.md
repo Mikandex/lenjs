@@ -15,7 +15,7 @@ app.get('/users/:id', function (req) {
   return { id: req.params.id };
 });
 
-app.listen(3000);
+app.listen(3009);
 ```
 
 Open `/docs` for Swagger UI, `/redoc` for ReDoc, or `/openapi.json` for OpenAPI 3.1. Documentation assets are bundled locally. Supported runtimes: Node.js 22.13+ within 22.x, 24.x, and 26.15.1+ within 26.x. Prereleases and other major versions are rejected. Installation fails with an upgrade message on unsupported versions, including Node.js 26.0.0–26.15.0 affected by CVE-2026-143945. The CLI and library imports enforce the same policy when installation scripts are skipped. This guard does not guarantee that every supported release is free of other vulnerabilities; keep Node.js patched.
@@ -28,12 +28,10 @@ The npm package is **lenapijs**. This source prepares version 0.1.3; the publish
 npx lenapijs startproject school
 cd school
 npm install
-npx lenapijs migration
-npx lenapijs migrate
 npm start
 ```
 
-Add `--typescript` to `startproject school` for TypeScript. Generated projects include `main.js` / `main.ts`, an `app` package containing models, jobs and admin registration, settings, tests and a private `.env` secret. Generated projects install lenapijs from npm. The registry package includes compiled JavaScript and documentation assets; no framework build is required. Use --local when developing against your own framework checkout. `npm run dev` reloads changes; `npm start` does not reload. The default scaffold port is 3009.
+Add `--typescript` to `startproject school` for TypeScript. Generated projects include `main.js` / `main.ts`, empty models, jobs and admin files, a minimal app export, settings, tests and a private `.env` secret. No demo routes, database setup or migrations are required to start. Generated projects install lenapijs from npm. The registry package includes compiled JavaScript and documentation assets; no framework build is required. Use --local when developing against your own framework checkout. `npm run dev` reloads changes; `npm start` does not reload. The default scaffold port is 3009.
 
 ## Install into an existing project
 
@@ -79,7 +77,7 @@ TypeScript projects use `.ts` instead of `.js` and also include `tsconfig.json`.
 
 This is an excerpt: retain the other generated settings. Override the port with `LENJS_PORT` or `npx lenapijs run --port 4000`.
 
-`node_modules/` and `package-lock.json` are added by `npm install`. Database and revision files are created later by database/migration commands. The 3009 default is an unreleased source change; published npm version 0.1.2 still uses 8009.
+`node_modules/` and `package-lock.json` are added by `npm install`. Database and revision files are created later by database/migration commands. LenJS uses port 3009 by default. This correction is included in the pending 0.1.3 release; existing projects should set "port": 3009 in lenjs.config.json.
 
 ## Pydantic-style runtime models
 
@@ -105,7 +103,7 @@ app.post(
   { body: StudentInput, response: StudentInput, status: 201 },
   (req) => req.body,
 );
-app.listen(3000);
+app.listen(3009);
 ```
 
 In JavaScript, omit `override` and the type-only declarations. Models support nested models, lazy references, arrays, objects, records, enums, literals, unions, nullable/optional values, defaults, refinements and async refinements. `parse`, `safeParse`, `parseAsync`, `safeParseAsync`, `partial`, `pick`, `omit` and `extend` are available. Unknown fields are rejected by default; `static unknownFields = 'strip'` opts into stripping.

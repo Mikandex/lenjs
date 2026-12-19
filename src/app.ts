@@ -516,11 +516,10 @@ export class LenJS {
     return new MongoBackgroundQueue(db);
   }
   private async bootstrapAdmin(): Promise<void> {
-    if (this.config.loadSettings === false) return;
+    if (this.config.loadSettings === false || !this.config.adminEnabled) return;
     const modulePath = ['app/admin.js', 'app/admin.ts']
       .map((path) => resolve(path))
       .find((path) => existsSync(path));
-    if (!this.config.adminEnabled && !modulePath) return;
     const { AdminSite } = await import('./admin.js'),
       { UserService, AdminUser } = await import('./auth.js');
     const database = await this.database(),
@@ -534,11 +533,15 @@ export class LenJS {
     });
     if (modulePath) {
       const module = await import(pathToFileURL(modulePath).href);
-      if (typeof module.registerAdmin !== 'function')
+      if (
+        Object.keys(module).length &&
+        typeof module.registerAdmin !== 'function'
+      )
         throw new Error(
           'Export registerAdmin(admin,database) from app/admin.js',
         );
-      await module.registerAdmin(site, database);
+      if (typeof module.registerAdmin === 'function')
+        await module.registerAdmin(site, database);
     }
     site.install(this);
   }

@@ -99,7 +99,7 @@ async function scaffold(
   const files: Record<string, string> = {
     '.env': `LENJS_SECRET_KEY=${randomBytes(48).toString('base64url')}\n`,
     '.env.example': 'LENJS_SECRET_KEY=replace-with-at-least-32-random-bytes\n',
-    [`app/admin.${extension}`]: `import { Student } from './models.${extension}';\nexport function registerAdmin(admin${typescript ? ": import('lenapijs/admin').AdminSite" : ''}, database${typescript ? ": import('lenapijs/async-db').AsyncDatabase | import('lenapijs/mongodb').MongoDatabase" : ''}) {\n  admin.register(Student, database, { fields: ['name', 'age'] });\n}\n`,
+    [`app/admin.${extension}`]: '',
     'package.json':
       JSON.stringify(
         {
@@ -152,13 +152,13 @@ async function scaffold(
         null,
         2,
       ) + '\n',
-    [`main.${extension}`]: `import { LenJS } from 'lenapijs';\n\nexport const app = new LenJS();\n\napp.get('/', function () {\n  return { message: 'Hello from LenJS!' };\n});\n\napp.get('/users/:id', function (req) {\n  return { id: req.params.id };\n});\n`,
-    [`app/models.${extension}`]: `import { Entity, column } from 'lenapijs/db';\nimport { frameworkEntities } from 'lenapijs/auth';\n\nexport class Student extends Entity {\n  static ${typescript ? 'override ' : ''}table = 'students';\n  static ${typescript ? 'override ' : ''}columns = { id: column.id(), name: column.string(), age: column.integer() };\n}\n\nexport const entities = [Student, ...frameworkEntities];\n`,
-    [`app/jobs.${extension}`]: `export function registerJobs(queue${typescript ? ": import('lenapijs/jobs').BackgroundQueue" : ''}) {\n  queue.register('example', async (message${typescript ? ': unknown' : ''}) => { console.log(message); });\n}\n`,
-    [`tests/app.test.${extension}`]: `import assert from 'node:assert/strict';\nimport test from 'node:test';\nimport { app } from '../main.${extension}';\n\ntest('home', async () => {\n  const response = await app.handle(new Request('http://localhost/'));\n  assert.equal(response.status, 200);\n  await app.close();\n});\n`,
+    [`main.${extension}`]: `import { LenJS } from 'lenapijs';\n\nexport const app = new LenJS();\n`,
+    [`app/models.${extension}`]: '',
+    [`app/jobs.${extension}`]: '',
+    [`tests/app.test.${extension}`]: `import assert from 'node:assert/strict';\nimport test from 'node:test';\nimport { app } from '../main.${extension}';\n\ntest('Swagger documentation', async () => {\n  const response = await app.handle(new Request('http://localhost/docs'));\n  assert.equal(response.status, 200);\n  await app.close();\n});\n`,
     '.gitignore':
       'node_modules/\ndata/\nmedia/\nprivate_media/\n.env\n.lenjs-backups/\n*.log\n',
-    'README.md': `# ${name}\n\nRun npm install, npx lenapijs migration, npx lenapijs migrate, then npm start. Use npm run dev for reload. Swagger: /docs, ReDoc: /redoc.\n\n${local ? 'This scaffold links to the local LenJS checkout.' : 'This scaffold installs the lenapijs package from npm.'} Set up route auth explicitly before exposing private data. SQLite migrations are synchronous and additive generation refuses destructive changes. Edit generated migration files before applying them.\n`,
+    'README.md': `# ${name}\n\nRun npm install, then npm start. Use npm run dev for reload. The server starts on http://127.0.0.1:3009. Swagger: /docs, ReDoc: /redoc.\n\nmain.${extension} exports an empty LenJS app. Add routes there. app/models.${extension}, app/admin.${extension}, and app/jobs.${extension} are empty. No database setup or migrations are required to start.\n\n${local ? 'This scaffold links to the local LenJS checkout.' : 'This scaffold installs the lenapijs package from npm.'} Set up route auth explicitly before exposing private data.\n`,
   };
   if (typescript)
     files['tsconfig.json'] =
@@ -182,9 +182,7 @@ async function scaffold(
       flag: 'wx',
       ...(path === '.env' ? { mode: 0o600 } : {}),
     });
-  console.log(
-    `Created ${name}.\ncd ${name}\nnpm install\nnpx lenapijs migration\nnpx lenapijs migrate\nnpm start`,
-  );
+  console.log(`Created ${name}.\ncd ${name}\nnpm install\nnpm start`);
 }
 async function migrationCommand(args: string[]): Promise<void> {
   if (!args.length || args[0] === '--message') {
